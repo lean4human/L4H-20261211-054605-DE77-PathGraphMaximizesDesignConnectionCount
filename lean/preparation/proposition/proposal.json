@@ -1,0 +1,131 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Fix integers $q\\ge 2$ and $t\\ge 2$ and a multiplicative error tolerance $\\epsilon>0$.",
+      "id": "parameters-and-haar",
+      "lean_fragment": "  exact ∀ (q t : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ t → 0 < ε →\n    ∀ (localHaar : MeasureTheory.Measure (LocalMatrix q))\n      (globalHaar : (n : ℕ) → MeasureTheory.Measure (GlobalMatrix n q)),\n      normalizedHaar (Fin q × Fin q) localHaar →\n      (∀ n, normalizedHaar (Fin n → Fin q) (globalHaar n)) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In a circuit of $s$ gates, choose the edge for each gate independently and uniformly from $E(G)$. At each chosen edge apply an independent normalized Haar unitary on the two sites and the identity on all other sites.",
+      "id": "independent-graph-gates",
+      "lean_fragment": "      let circuitLaw (n : ℕ) (w : List (Edge n)) :\n          MeasureTheory.Measure (GlobalMatrix n q) :=\n        w.foldl (fun μ e =>\n          MeasureTheory.Measure.map\n            (fun gates : GlobalMatrix n q × LocalMatrix q => embedGate n q e gates.2 * gates.1)\n            (MeasureTheory.Measure.prod μ localHaar)) (MeasureTheory.Measure.dirac 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\Phi_{G,s}^{(t)}(X)=\\mathbb E_U[(U^\\dagger)^{\\otimes t} X U^{\\otimes t}],\n$$\nwhere the expectation includes both edge choices and gates. Write $\\Phi_{\\mathrm{Haar}}^{(t)}$ for the same channel with normalized Haar measure on $\\mathrm U(q^n)$. Define $s_G$ as the least nonnegative integer $s$ for which both maps",
+      "id": "moment-channel-and-haar-benchmark",
+      "lean_fragment": "      let ChoiIndex (n : ℕ) := (Fin t → Fin n → Fin q) × (Fin t → Fin n → Fin q)\n      let choi (n : ℕ) (μ : MeasureTheory.Measure (GlobalMatrix n q)) :\n          Matrix (ChoiIndex n) (ChoiIndex n) ℂ :=\n        fun r c => MeasureTheory.integral μ (fun U =>\n          star (Finset.univ.prod fun i : Fin t => U (r.1 i) (r.2 i)) *\n            (Finset.univ.prod fun i : Fin t => U (c.1 i) (c.2 i)))\n      let graphChoi (n : ℕ) (allowed : Edge n → Prop) (s : ℕ) :\n          Matrix (ChoiIndex n) (ChoiIndex n) ℂ :=\n        fun r c => (Fintype.card (Words n allowed s) : ℂ)⁻¹ *\n          (Finset.univ.sum fun w : Words n allowed s =>\n            choi n (circuitLaw n (wordList n allowed s w)) r c)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "where the expectation includes both edge choices and gates. Write $\\Phi_{\\mathrm{Haar}}^{(t)}$ for the same channel with normalized Haar measure on $\\mathrm U(q^n)$. Define $s_G$ as the least nonnegative integer $s$ for which both maps\n$$\n(1+\\epsilon)\\Phi_{\\mathrm{Haar}}^{(t)}-\\Phi_{G,s}^{(t)}\n\\qquad\\text{and}\\qquad\n\\Phi_{G,s}^{(t)}-(1-\\epsilon)\\Phi_{\\mathrm{Haar}}^{(t)}\n$$\nare completely positive.",
+      "id": "multiplicative-design-and-minimum",
+      "lean_fragment": "      let positiveSemidefinite (n : ℕ) (M : Matrix (ChoiIndex n) (ChoiIndex n) ℂ) : Prop :=\n        Matrix.conjTranspose M = M ∧ ∀ x : ChoiIndex n → ℂ,\n          0 ≤ (Finset.univ.sum fun r : ChoiIndex n =>\n            Finset.univ.sum fun c : ChoiIndex n => star (x r) * M r c * x c).re\n      let isDesign (n : ℕ) (allowed : Edge n → Prop) (s : ℕ) : Prop :=\n        let J := graphChoi n allowed s\n        let H := choi n (globalHaar n)\n        let upper : Matrix (ChoiIndex n) (ChoiIndex n) ℂ :=\n          fun r c => (1 + Complex.ofReal ε) * H r c - J r c\n        let lower : Matrix (ChoiIndex n) (ChoiIndex n) ℂ :=\n          fun r c => J r c - (1 - Complex.ofReal ε) * H r c\n        positiveSemidefinite n upper ∧ positiveSemidefinite n lower\n      let leastSize (n : ℕ) (allowed : Edge n → Prop) (s : ℕ) : Prop :=\n        isDesign n allowed s ∧ ∀ m < s, ¬ isDesign n allowed m",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A connected block is a consecutive subword whose edges span a connected graph on all $n$ sites.",
+      "id": "connected-block",
+      "lean_fragment": "  let connectedBlock (n : ℕ) (block : List (Edge n)) : Prop :=\n    ∀ a b : Fin n,\n      Relation.ReflTransGen (fun i j : Fin n =>\n        ∃ e ∈ block, (e.val.1 = i ∧ e.val.2 = j) ∨ (e.val.1 = j ∧ e.val.2 = i)) a b",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The connection count of $w$ is the supremum of the numbers of blocks in partitions into connected blocks of any word with the same law as $w$. The supremum is zero if no connected block is possible.",
+      "id": "full-law-equivalence-and-exact-count",
+      "lean_fragment": "      let connectionCount (n : ℕ) (w : List (Edge n)) : ENNReal :=\n        sSup {k : ENNReal | ∃ blocks : List (List (Edge n)),\n          (∀ block ∈ blocks, connectedBlock n block) ∧\n          circuitLaw n (blocks.foldr (fun block rest => block ++ rest) []) = circuitLaw n w ∧\n          k = (blocks.length : ENNReal)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $C_G$ be the mean connection count of the sampled gate-location word of length $s_G$, as defined below.",
+      "id": "uniform-mean-at-threshold",
+      "lean_fragment": "      let meanConnections (n : ℕ) (allowed : Edge n → Prop) (s : ℕ) : ENNReal :=\n        (Fintype.card (Words n allowed s) : ENNReal)⁻¹ *\n          (Finset.univ.sum fun w : Words n allowed s => connectionCount n (wordList n allowed s w))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $C_G$ be the mean connection count of the sampled gate-location word of length $s_G$, as defined below. Belkin, Allen and Clark conjecture that the path $P_n$ on the same number of sites attains the maximum:\n$$\nC_G \\le C_{P_n} < \\infty.\n$$",
+      "id": "path-maximizes",
+      "lean_fragment": "      (∀ n : ℕ, 3 ≤ n → ∃ p : ℕ,\n        leastSize n (pathEdges n) p ∧ meanConnections n (pathEdges n) p < ⊤ ∧\n        ∀ G : SimpleGraph (Fin n), G.Connected →\n          let allowed := fun e : Edge n => G.Adj e.val.1 e.val.2\n          ∃ s : ℕ, leastSize n allowed s ∧\n            meanConnections n allowed s ≤ meanConnections n (pathEdges n) p) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "They also conjecture that $C_{P_n}=\\Theta(\\log n)$. For each fixed $q,t,\\epsilon$, there must be constants $a,b>0$ and an integer $N\\ge 3$ such that for every integer $n\\ge N$,\n$$\na\\log n \\le C_{P_n}\\le b\\log n.\n$$",
+      "id": "path-logarithmic-order",
+      "lean_fragment": "      ∃ (lower upper : ℝ) (N : ℕ), 0 < lower ∧ 0 < upper ∧ 3 ≤ N ∧\n        ∀ n : ℕ, N ≤ n → ∀ p : ℕ, leastSize n (pathEdges n) p →\n          ENNReal.ofReal (lower * Real.log (n : ℝ)) ≤ meanConnections n (pathEdges n) p ∧\n          meanConnections n (pathEdges n) p ≤ ENNReal.ofReal (upper * Real.log (n : ℝ))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The formal statement includes attainment of the design thresholds and uses finite mean counts there. The design order starts at two, the order studied in the paper, and ranges over all higher orders. The comparison starts at three sites. On two sites there is only one connected simple graph and a Haar gate on its sole edge may be split into arbitrarily many equivalent Haar gates.",
+      "id": "attainment-and-small-size-scope",
+      "lean_fragment": "      let leastSize (n : ℕ) (allowed : Edge n → Prop) (s : ℕ) : Prop :=\n        isDesign n allowed s ∧ ∀ m < s, ¬ isDesign n allowed m\n      (∀ n : ℕ, 3 ≤ n → ∃ p : ℕ,\n        leastSize n (pathEdges n) p ∧ meanConnections n (pathEdges n) p < ⊤ ∧\n        ∀ G : SimpleGraph (Fin n), G.Connected →\n          let allowed := fun e : Edge n => G.Adj e.val.1 e.val.2\n          ∃ s : ℕ, leastSize n allowed s ∧\n            meanConnections n allowed s ≤ meanConnections n (pathEdges n) p) ∧\n      ∃ (lower upper : ℝ) (N : ℕ), 0 < lower ∧ 0 < upper ∧ 3 ≤ N ∧\n        ∀ n : ℕ, N ≤ n → ∀ p : ℕ, leastSize n (pathEdges n) p →\n          ENNReal.ofReal (lower * Real.log (n : ℝ)) ≤ meanConnections n (pathEdges n) p ∧\n          meanConnections n (pathEdges n) p ≤ ENNReal.ofReal (upper * Real.log (n : ℝ))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-a60584e8c58eb41a813a2306c2c9b9444f1da095",
+  "reading": {
+    "en": {
+      "contribution": "The formal statement requires that the path attain the largest finite mean connection count and that this count grow logarithmically with the number of sites. It specifies the least gate count for the chosen design order and tolerance.",
+      "credit": "Daniel Belkin, James Allen and Bryan K. Clark posed both assertions in Conjecture Four of their revised preprint and defined connection count in Appendix B. They gave numerical evidence and greedy estimates.",
+      "motivation": "Connected graph architectures can require very different numbers of gates to approximate a unitary design. The mean connection count asks how much repeated connectivity is needed at the design threshold.",
+      "statement": "Fix integers $q\\ge 2$ and $t\\ge 2$ and a multiplicative error tolerance $\\epsilon>0$. Let $G$ be a connected simple undirected graph on $n\\ge 3$ sites, each with local Hilbert space $\\mathbb C^q$. In a circuit of $s$ gates, choose the edge for each gate independently and uniformly from $E(G)$. At each chosen edge apply an independent normalized Haar unitary on the two sites and the identity on all other sites. Write $\\Phi_{G,s}^{(t)}$ for the resulting ensemble's moment channel\n$$\n\\Phi_{G,s}^{(t)}(X)=\\mathbb E_U[(U^\\dagger)^{\\otimes t} X U^{\\otimes t}],\n$$\nwhere the expectation includes both edge choices and gates. Write $\\Phi_{\\mathrm{Haar}}^{(t)}$ for the same channel with normalized Haar measure on $\\mathrm U(q^n)$. Define $s_G$ as the least nonnegative integer $s$ for which both maps\n$$\n(1+\\epsilon)\\Phi_{\\mathrm{Haar}}^{(t)}-\\Phi_{G,s}^{(t)}\n\\qquad\\text{and}\\qquad\n\\Phi_{G,s}^{(t)}-(1-\\epsilon)\\Phi_{\\mathrm{Haar}}^{(t)}\n$$\nare completely positive.\n\nLet $C_G$ be the mean connection count of the sampled gate-location word of length $s_G$, as defined below. Belkin, Allen and Clark conjecture that the path $P_n$ on the same number of sites attains the maximum:\n$$\nC_G \\le C_{P_n} < \\infty.\n$$\nThey also conjecture that $C_{P_n}=\\Theta(\\log n)$. For each fixed $q,t,\\epsilon$, there must be constants $a,b>0$ and an integer $N\\ge 3$ such that for every integer $n\\ge N$,\n$$\na\\log n \\le C_{P_n}\\le b\\log n.\n$$",
+      "title": "The path graph maximizes the connection count needed for an approximate unitary design"
+    },
+    "zh": {
+      "contribution": "形式化命题要求路径图取得有限的最大平均连通块计数，并要求该值随站点数按对数阶增长。各图的均值取在给定设计阶数与误差下首次达到设计阈值的门数处。",
+      "credit": "丹尼尔·贝尔金、詹姆斯·艾伦与布赖恩·克拉克在修订预印本的猜想四中提出两项主张，并在附录中定义连通块计数。论文给出数值证据与贪心估计。",
+      "motivation": "不同连通图架构形成近似酉设计所需的门数可能相差很大。平均连通块计数衡量电路达到设计阈值时所需的反复连通程度。",
+      "statement": "固定整数 $q\\ge 2$、$t\\ge 2$ 和乘性误差容限 $\\epsilon>0$。设 $G$ 是有 $n\\ge 3$ 个站点的连通无向简单图，每个站点的局部希尔伯特空间为 $\\mathbb C^q$。对含 $s$ 道门的电路，每道门的作用边独立且均匀地从 $E(G)$ 中抽取。在选中的两个站点上独立施加按归一化 Haar 测度抽样的酉门，在其余站点上施加恒等算子。记所得系综的矩信道为\n$$\n\\Phi_{G,s}^{(t)}(X)=\\mathbb E_U[(U^\\dagger)^{\\otimes t} X U^{\\otimes t}],\n$$\n其中期望同时对作用边和门取。记 $\\Phi_{\\mathrm{Haar}}^{(t)}$ 为按 $\\mathrm U(q^n)$ 上的归一化 Haar 测度取期望所得的同阶矩信道。定义 $s_G$ 为使下列两个映射均完全正的最小非负整数 $s$：\n$$\n(1+\\epsilon)\\Phi_{\\mathrm{Haar}}^{(t)}-\\Phi_{G,s}^{(t)}\n\\qquad\\text{和}\\qquad\n\\Phi_{G,s}^{(t)}-(1-\\epsilon)\\Phi_{\\mathrm{Haar}}^{(t)}.\n$$\n\n记 $C_G$ 为长度 $s_G$ 的随机作用边序列的平均连通块计数，定义见下。Belkin、Allen 和 Clark 猜想，同样站点数的路径图 $P_n$ 取得最大值：\n$$\nC_G\\le C_{P_n}<\\infty.\n$$\n他们还猜想 $C_{P_n}=\\Theta(\\log n)$。对每组固定的 $q,t,\\epsilon$，存在常数 $a,b>0$ 和整数 $N\\ge 3$，使得对每个整数 $n\\ge N$ 均有\n$$\na\\log n\\le C_{P_n}\\le b\\log n.\n$$",
+      "title": "路径图形成近似酉设计所需的连通块计数最大"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-054605-DE77-PathGraphMaximizesDesignConnectionCount",
+  "review_scope": {
+    "boundary_cases": "The minimum allows zero gates. A word with no eligible connected blocks has count zero. On two sites a Haar gate can be split into arbitrarily many equivalent gates, motivating the lower bound of three sites.",
+    "correspondence": {
+      "conclusion": "The path is a maximizer with ties allowed and finite mean. Its eventual lower bound and upper bound are positive multiples of the logarithm of the same site count.",
+      "correspondence": "The Hermitian Choi tests implement both completely positive differences. The count definition uses the entire unitary distribution and compares means at graph-specific minima.",
+      "definitions": "The target encodes graph-sampled Haar gates, the full distribution for a fixed word, the exact count over equivalent words, and the uniform mean at the first qualifying gate count.",
+      "hypotheses": "The dimension and order are fixed integers at least two and the tolerance is strictly positive. Comparing connected simple graphs on the same site set preserves the graph sampling and spanning-tree context.",
+      "reviewer": "site-review-ewzmBwF50orscj4gLYejO-7zThPCTmttcnepR2Ij0b0",
+      "scope": "The finite-size comparison starts at three sites to avoid the degenerate two-site count and extends from order two to higher orders as explicitly contemplated in the paper.",
+      "source_statement": "Conjecture Four states the extremal comparison with the linear graph and logarithmic order for the linear graph. Figure Nine panel B and the conclusion reaffirm the same comparison and open status."
+    },
+    "dependencies": "The paper supplies the graph ensemble, relative error and exact counting definitions. The frozen declaration imports Mathlib and expresses its own sampling, Choi and comparison predicates.",
+    "domains": "Natural numbers index dimension, design order, size and site count. Graphs are finite connected simple graphs. Counts and means use extended nonnegative reals, while tolerance and growth coefficients are real.",
+    "nonvacuity": "Normalized Haar measures exist on the compact groups, every compared graph has at least one edge, and the target itself requires least gate count witnesses before using the means.",
+    "preparer": "site-publication-a60584e8c58eb41a813a2306c2c9b9444f1da095",
+    "reviewer": "site-review-ewzmBwF50orscj4gLYejO-7zThPCTmttcnepR2Ij0b0",
+    "source_sha256": "bd004b0176f7e4b073cafaef122520734d8b298d793408d228d3901f6f676956",
+    "target_digest": "2386fc1e8097f8054b839dd29073533f9e4749303573a8175ff90b564bda6d70"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Daniel Belkin",
+      "James Allen",
+      "Bryan K. Clark"
+    ],
+    "locator": "Section Three point Five, Conjecture Four, page Nine",
+    "path": "README.md",
+    "prior_credit": "Daniel Belkin, James Allen and Bryan K. Clark state the extremal comparison and the logarithmic order together in Conjecture Four and define connection count in Appendix B.",
+    "revision": "a60584e8c58eb41a813a2306c2c9b9444f1da095",
+    "sha256": "bd004b0176f7e4b073cafaef122520734d8b298d793408d228d3901f6f676956"
+  },
+  "source_digest": "bd004b0176f7e4b073cafaef122520734d8b298d793408d228d3901f6f676956",
+  "sources": {
+    "README.md": {
+      "sha256": "bd004b0176f7e4b073cafaef122520734d8b298d793408d228d3901f6f676956"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop := by\n  classical\n  let LocalMatrix (q : ℕ) := Matrix (Fin q × Fin q) (Fin q × Fin q) ℂ\n  let GlobalMatrix (n q : ℕ) := Matrix (Fin n → Fin q) (Fin n → Fin q) ℂ\n  let Edge (n : ℕ) := {e : Fin n × Fin n // e.1 < e.2}\n  let normalizedHaar (ι : Type) [Fintype ι] [DecidableEq ι]\n      (μ : MeasureTheory.Measure (Matrix ι ι ℂ)) : Prop :=\n    let unitary := fun U : Matrix ι ι ℂ => U * Matrix.conjTranspose U = 1\n    μ Set.univ = 1 ∧ μ {U | unitary U} = 1 ∧\n      ∀ U, unitary U → MeasureTheory.Measure.map (fun V => U * V) μ = μ\n  let embedGate (n q : ℕ) (e : Edge n) (U : LocalMatrix q) : GlobalMatrix n q :=\n    fun r c =>\n      if ∀ i : Fin n, i ≠ e.val.1 → i ≠ e.val.2 → r i = c i then\n        U (r e.val.1, r e.val.2) (c e.val.1, c e.val.2)\n      else 0\n  let connectedBlock (n : ℕ) (block : List (Edge n)) : Prop :=\n    ∀ a b : Fin n,\n      Relation.ReflTransGen (fun i j : Fin n =>\n        ∃ e ∈ block, (e.val.1 = i ∧ e.val.2 = j) ∨ (e.val.1 = j ∧ e.val.2 = i)) a b\n  let pathEdges (n : ℕ) (e : Edge n) : Prop := (e.val.1 : ℕ) + 1 = (e.val.2 : ℕ)\n  let Words (n : ℕ) (allowed : Edge n → Prop) (s : ℕ) :=\n    Fin s → {e : Edge n // allowed e}\n  let wordList (n : ℕ) (allowed : Edge n → Prop) (s : ℕ)\n      (w : Words n allowed s) : List (Edge n) := List.ofFn (fun i => (w i).val)\n  exact ∀ (q t : ℕ) (ε : ℝ), 2 ≤ q → 2 ≤ t → 0 < ε →\n    ∀ (localHaar : MeasureTheory.Measure (LocalMatrix q))\n      (globalHaar : (n : ℕ) → MeasureTheory.Measure (GlobalMatrix n q)),\n      normalizedHaar (Fin q × Fin q) localHaar →\n      (∀ n, normalizedHaar (Fin n → Fin q) (globalHaar n)) →\n      let circuitLaw (n : ℕ) (w : List (Edge n)) :\n          MeasureTheory.Measure (GlobalMatrix n q) :=\n        w.foldl (fun μ e =>\n          MeasureTheory.Measure.map\n            (fun gates : GlobalMatrix n q × LocalMatrix q => embedGate n q e gates.2 * gates.1)\n            (MeasureTheory.Measure.prod μ localHaar)) (MeasureTheory.Measure.dirac 1)\n      let connectionCount (n : ℕ) (w : List (Edge n)) : ENNReal :=\n        sSup {k : ENNReal | ∃ blocks : List (List (Edge n)),\n          (∀ block ∈ blocks, connectedBlock n block) ∧\n          circuitLaw n (blocks.foldr (fun block rest => block ++ rest) []) = circuitLaw n w ∧\n          k = (blocks.length : ENNReal)}\n      let meanConnections (n : ℕ) (allowed : Edge n → Prop) (s : ℕ) : ENNReal :=\n        (Fintype.card (Words n allowed s) : ENNReal)⁻¹ *\n          (Finset.univ.sum fun w : Words n allowed s => connectionCount n (wordList n allowed s w))\n      let ChoiIndex (n : ℕ) := (Fin t → Fin n → Fin q) × (Fin t → Fin n → Fin q)\n      let choi (n : ℕ) (μ : MeasureTheory.Measure (GlobalMatrix n q)) :\n          Matrix (ChoiIndex n) (ChoiIndex n) ℂ :=\n        fun r c => MeasureTheory.integral μ (fun U =>\n          star (Finset.univ.prod fun i : Fin t => U (r.1 i) (r.2 i)) *\n            (Finset.univ.prod fun i : Fin t => U (c.1 i) (c.2 i)))\n      let graphChoi (n : ℕ) (allowed : Edge n → Prop) (s : ℕ) :\n          Matrix (ChoiIndex n) (ChoiIndex n) ℂ :=\n        fun r c => (Fintype.card (Words n allowed s) : ℂ)⁻¹ *\n          (Finset.univ.sum fun w : Words n allowed s =>\n            choi n (circuitLaw n (wordList n allowed s w)) r c)\n      let positiveSemidefinite (n : ℕ) (M : Matrix (ChoiIndex n) (ChoiIndex n) ℂ) : Prop :=\n        Matrix.conjTranspose M = M ∧ ∀ x : ChoiIndex n → ℂ,\n          0 ≤ (Finset.univ.sum fun r : ChoiIndex n =>\n            Finset.univ.sum fun c : ChoiIndex n => star (x r) * M r c * x c).re\n      let isDesign (n : ℕ) (allowed : Edge n → Prop) (s : ℕ) : Prop :=\n        let J := graphChoi n allowed s\n        let H := choi n (globalHaar n)\n        let upper : Matrix (ChoiIndex n) (ChoiIndex n) ℂ :=\n          fun r c => (1 + Complex.ofReal ε) * H r c - J r c\n        let lower : Matrix (ChoiIndex n) (ChoiIndex n) ℂ :=\n          fun r c => J r c - (1 - Complex.ofReal ε) * H r c\n        positiveSemidefinite n upper ∧ positiveSemidefinite n lower\n      let leastSize (n : ℕ) (allowed : Edge n → Prop) (s : ℕ) : Prop :=\n        isDesign n allowed s ∧ ∀ m < s, ¬ isDesign n allowed m\n      (∀ n : ℕ, 3 ≤ n → ∃ p : ℕ,\n        leastSize n (pathEdges n) p ∧ meanConnections n (pathEdges n) p < ⊤ ∧\n        ∀ G : SimpleGraph (Fin n), G.Connected →\n          let allowed := fun e : Edge n => G.Adj e.val.1 e.val.2\n          ∃ s : ℕ, leastSize n allowed s ∧\n            meanConnections n allowed s ≤ meanConnections n (pathEdges n) p) ∧\n      ∃ (lower upper : ℝ) (N : ℕ), 0 < lower ∧ 0 < upper ∧ 3 ≤ N ∧\n        ∀ n : ℕ, N ≤ n → ∀ p : ℕ, leastSize n (pathEdges n) p →\n          ENNReal.ofReal (lower * Real.log (n : ℝ)) ≤ meanConnections n (pathEdges n) p ∧\n          meanConnections n (pathEdges n) p ≤ ENNReal.ofReal (upper * Real.log (n : ℝ))\n",
+    "state": "preparing",
+    "target_digest": "2386fc1e8097f8054b839dd29073533f9e4749303573a8175ff90b564bda6d70"
+  },
+  "target_id": "proposition"
+}

@@ -1,0 +1,133 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Dimension two, order two and every strictly positive tolerance are included. The site count restriction is imposed in the graph and asymptotic clauses.",
+      "clause": "parameters-and-haar",
+      "conclusion": "Both the comparison and the asymptotic statement use the same fixed local dimension, design order and tolerance.",
+      "definitions": "The local matrix acts on two sites of dimension q. The global matrix has a product basis of functions assigning one local index to each site.",
+      "dependencies": "The probability and invariance predicates use Mathlib measures on finite complex matrices and the unitary condition given in the target.",
+      "hypotheses": "The quantified measures must be normalized Haar locally and on the global group at each site count. The auxiliary definition requires unit mass, full unitary support and left invariance.",
+      "nonvacuity": "Compact finite-dimensional unitary groups admit normalized Haar probability measures, so the measure conditions select the laws used in the paper.",
+      "quantifiers": "The dimension and the order range over all natural numbers at least two. Each positive real tolerance is fixed before the graph and growth quantifiers.",
+      "scope_and_credit": "Section Two defines the design error at order two. The introduction to Section Three point Five explicitly discusses the conjectures at higher orders.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The zero-gate word is unique and the fold gives the identity distribution. The gate embedding is the identity on coordinates of all untouched sites.",
+      "clause": "independent-graph-gates",
+      "conclusion": "Folding from the identity left-multiplies by the embedded gate at the next position and gives the full conditional circuit law for the word.",
+      "definitions": "Words lists all choices of one allowed edge at every position. Each word has equal weight in graphChoi and meanConnections. The ordered subtype for edges gives one representative for each unordered edge.",
+      "dependencies": "The target uses uniform finite sums, product probabilities and pushforward of embedded local gates. Edge membership for an actual graph is supplied by its adjacency predicate.",
+      "hypotheses": "A connected graph with at least three vertices has an edge. The measure product introduces a fresh independent Haar gate when each pair of sites is processed.",
+      "nonvacuity": "Every finite gate count for a connected graph permits a nonempty finite set of edge words and a uniform average.",
+      "quantifiers": "The sampling rule is applied to each gate position of each circuit word of the given length and to each connected comparison graph.",
+      "scope_and_credit": "The graph sampling matches the experiment specified at the start of Section Three. It also follows the explicit independent sampling description in Section Five point Two.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At order two the two tensor products reproduce the moment channel displayed in Equation Two. The zero-gate word specializes the moment channel to the identity.",
+      "clause": "moment-channel-and-haar-benchmark",
+      "conclusion": "The tensor products contain exactly the specified number of factors. The conjugation on the left of the input is the adjoint from Equation Two.",
+      "definitions": "For a matrix-unit input, the coefficient of the output is a product of conjugated unitary entries at the first input and output indices and unbarred entries at the second. The target packages that coefficient into the Choi matrix.",
+      "dependencies": "The later definition of isDesign uses the global Haar measure in choi. Complete positivity of the difference maps is equivalent to positive semidefiniteness in these Choi coordinates.",
+      "hypotheses": "The graph Choi matrix averages over the independent Haar gates at a given word and then over all uniform edge words. The Haar benchmark uses the normalized full-system law at the same order.",
+      "nonvacuity": "All Choi indices range over a finite tensor-product basis, and the Haar averages are of bounded entries on unitary matrices.",
+      "quantifiers": "The moment is taken at the fixed order for every gate count, each matrix-unit input and each pair of global output indices.",
+      "scope_and_credit": "Belkin, Allen and Clark give the channel convention in Equation Two, the Haar comparison in Equation Five and the higher-order moment setting in Section Two point Three.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Size zero is available in the minimization. The CP differences use the same formulas for every admitted tolerance.",
+      "clause": "multiplicative-design-and-minimum",
+      "conclusion": "The target requires leastSize witnesses for the path and every connected comparison graph. It compares their counts at those witnesses.",
+      "definitions": "The Choi matrices are formed by subtracting the graph matrix from the upper Haar multiple and subtracting the lower Haar multiple from the graph matrix.",
+      "dependencies": "The finite-dimensional Choi criterion translates the two channel conditions from the paper. The counting and graph comparison use the same size definition.",
+      "hypotheses": "The tolerance is fixed and positive and both matrix tests require Hermitian symmetry and a nonnegative real quadratic form for every complex vector.",
+      "nonvacuity": "Least size is unique if attained. Existence is an obligation in the first conjunct of the target, so failure to attain it cannot make the comparison vacuous.",
+      "quantifiers": "Minimum size is a natural number at which both complete positivity conditions hold and all strictly smaller nonnegative sizes fail.",
+      "scope_and_credit": "Equations Four and Five state the multiplicative design criterion. Section Three point Four point Two evaluates the resulting threshold in connection counts.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At the compared sizes an empty block cannot be connected, since there are distinct sites and no available edges in that block.",
+      "clause": "connected-block",
+      "conclusion": "The connectivity predicate expresses precisely that the edge list spans a connected graph on the complete site set.",
+      "definitions": "The reflexive transitive closure allows walks in both directions. The list of blocks in connectionCount concatenates the successive subwords.",
+      "dependencies": "The block condition uses only symmetric edge membership, reachability and the order given by the partition into consecutive subwords.",
+      "hypotheses": "The site set is all of Fin n, including any vertex that has no incident gate in the candidate block.",
+      "nonvacuity": "The ordered word formed from a spanning tree supplies an example of a connected block for a connected graph.",
+      "quantifiers": "A block must connect every ordered pair of sites, with a path in the symmetric relation generated by edges appearing in the block.",
+      "scope_and_credit": "Definition Six and its next paragraph in Appendix B give the connected-block convention used in the conjecture.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The bottom value of the supremum is zero if there is no eligible positive block count. The target separately requires the benchmark mean to be finite.",
+      "clause": "full-law-equivalence-and-exact-count",
+      "conclusion": "The extended nonnegative supremum records the exact count; a finite nonempty set of feasible integer counts has an attained maximum.",
+      "definitions": "Equivalence is equality of full induced probability measures. The input to the candidate law is the concatenation of the candidate blocks.",
+      "dependencies": "The predicate depends on the full circuitLaw and connectedBlock, which are both supplied by the target before this definition.",
+      "hypotheses": "A candidate provides connected blocks on all sites and the same complete unitary law as the fixed word. The length of the resulting word can differ.",
+      "nonvacuity": "The original word is an eligible equivalent architecture whenever it already has a connected partition. The definition allows all law-preserving alternatives.",
+      "quantifiers": "For each fixed word, the target ranges over finite ordered lists of connected blocks with any admissible number of blocks.",
+      "scope_and_credit": "Definition Six and the equivalence paragraph in Appendix B establish the exact quantity. Appendix B point Two supplies lower estimates for it.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty word is the sole word at gate count zero. Infinite exact counts are represented explicitly, and the comparison requires a finite path mean.",
+      "clause": "uniform-mean-at-threshold",
+      "conclusion": "The variable in the comparison is the mean exact count at the design threshold. Each graph can supply a different gate count.",
+      "definitions": "The target averages the extended nonnegative exact connection counts by dividing the finite sum by the cardinality of the set of edge words.",
+      "dependencies": "The same uniformly sampled word type appears in graphChoi, while the connection count of each word uses the conditional circuit law.",
+      "hypotheses": "The graph context provides an allowed edge on each compared vertex set, so the word set has positive cardinality for every finite size.",
+      "nonvacuity": "Each mean has a nonempty finite probability space of location words. The threshold witnesses make the particular mean used by the conjecture well defined.",
+      "quantifiers": "The mean is over all edge words of the graph at its own least gate count, each word occurring with the same probability.",
+      "scope_and_credit": "Appendix B averages over realizations of graph-sampled architectures. Section Three point Four point Two applies this quantity to the design threshold.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "On two sites a gate may be split repeatedly into gates having the same Haar law. The comparison starts at the first size above this degenerate case.",
+      "clause": "path-maximizes",
+      "conclusion": "The graph mean is at most the finite path mean. This direction says that the path attains the maximum and allows equal counts.",
+      "definitions": "Successive labels give the path edges. The comparison graph supplies its own allowed edges and its own least design size.",
+      "dependencies": "The comparison depends on the exact architecture count, uniform means and the least sizes defined earlier in the same declaration.",
+      "hypotheses": "Local dimension, design order and tolerance are shared across the path and every competitor. Threshold attainment is required on both sides.",
+      "nonvacuity": "The path itself is an admissible comparison graph. The first conjunct requires genuine threshold witnesses and includes branching connected graphs as well.",
+      "quantifiers": "At every site count at least three, the path is compared against each connected simple graph on the same labeled site set.",
+      "scope_and_credit": "The extremal comparison is due to Belkin, Allen and Clark in Conjecture Four. Their Figure Nine panel B provides finite numerical evidence.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The lower bound is positive throughout the eventual range. Changing the logarithm base to another fixed base above one only rescales constants.",
+      "clause": "path-logarithmic-order",
+      "conclusion": "A positive multiple bounds the path mean from below and another bounds it from above. This conjunction expresses the asserted logarithmic order.",
+      "definitions": "The target takes the natural logarithm of the real cast of the site count and casts each nonnegative real multiple to an extended nonnegative value.",
+      "dependencies": "The measure, threshold and exact count in both inequalities are the same as those used by the extremal comparison.",
+      "hypotheses": "The starting index is at least three. The path gate count must be a least design size, whose existence at those site counts follows from the first conjunct.",
+      "nonvacuity": "The graph comparison provides a least-size path witness for every site count in this asymptotic range, so the universal test on least sizes is nonvacuous.",
+      "quantifiers": "After fixing local dimension, design order and tolerance, choose two positive real constants and one natural starting index. The comparison then holds for every site count at or above that index.",
+      "scope_and_credit": "Conjecture Four expressly states the logarithmic order. The finite plots and Appendix B greedy lower estimates motivate this claim.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "With two sites the only connected simple graph has one edge and convolution of independent normalized Haar gates on it gives the same law. Repetition makes the exact count unbounded at a positive threshold.",
+      "clause": "attainment-and-small-size-scope",
+      "conclusion": "The path threshold exists with finite mean. Every comparison graph has an attained threshold and a mean bounded by that path mean.",
+      "definitions": "Least design size combines qualification at the witness and failure of qualification at every earlier natural gate count.",
+      "dependencies": "Finiteness and attainment express the use of a well-defined mean at the threshold. Both statements are internal to the Lean target.",
+      "hypotheses": "Haar normalization and the bounds on dimension, order, tolerance and site count determine the domain throughout the target.",
+      "nonvacuity": "The restriction to at least three sites keeps the nondegenerate extremal problem. It preserves every eventual site count and still requires actual threshold witnesses.",
+      "quantifiers": "The target conjoins existence and finiteness at each compared size with an eventual statement about the same path means.",
+      "scope_and_credit": "The frozen manuscript states the nondegenerate finite-size convention explicitly. The paper discusses a finite largest count and a large-size asymptotic claim.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "73684fb21c0c3cc1042137a39d94d1af633c44b6d544b7600b85765a8e927536",
+  "repository": "lean4human/L4H-20261211-054605-DE77-PathGraphMaximizesDesignConnectionCount",
+  "reviewer_operation": "site-review-ewzmBwF50orscj4gLYejO-7zThPCTmttcnepR2Ij0b0",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen text and target retain both assertions of Conjecture Four. Section Three supplies uniform graph sampling, Section Two supplies the relative completely positive comparisons, and Appendix B supplies the exact count over equivalent words and its mean over realizations. The first conjunct requires attained thresholds and finite comparison means for all compared graphs. The second conjunct requires both logarithmic bounds with constants chosen after dimension, order and tolerance. Section Seven confirms the originally open status.",
+  "source_digest": "bd004b0176f7e4b073cafaef122520734d8b298d793408d228d3901f6f676956",
+  "target_id": "proposition"
+}
