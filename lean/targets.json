@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-054605-DE77-PathGraphMaximizesDesignConnectionCount",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Fix integers $q\\ge 2$ and $t\\ge 2$ and a multiplicative error tolerance $\\epsilon>0$. Let $G$ be a connected simple undirected graph on $n\\ge 3$ sites, each with local Hilbert space $\\mathbb C^q$. In a circuit of $s$ gates, choose the edge for each gate independently and uniformly from $E(G)$. At each chosen edge apply an independent normalized Haar unitary on the two sites and the identity on all other sites. Write $\\Phi_{G,s}^{(t)}$ for the resulting ensemble's moment channel\n$$\n\\Phi_{G,s}^{(t)}(X)=\\mathbb E_U[(U^\\dagger)^{\\otimes t} X U^{\\otimes t}],\n$$\nwhere the expectation includes both edge choices and gates. Write $\\Phi_{\\mathrm{Haar}}^{(t)}$ for the same channel with normalized Haar measure on $\\mathrm U(q^n)$. Define $s_G$ as the least nonnegative integer $s$ for which both maps\n$$\n(1+\\epsilon)\\Phi_{\\mathrm{Haar}}^{(t)}-\\Phi_{G,s}^{(t)}\n\\qquad\\text{and}\\qquad\n\\Phi_{G,s}^{(t)}-(1-\\epsilon)\\Phi_{\\mathrm{Haar}}^{(t)}\n$$\nare completely positive.\n\nLet $C_G$ be the mean connection count of the sampled gate-location word of length $s_G$, as defined below. Belkin, Allen and Clark conjecture that the path $P_n$ on the same number of sites attains the maximum:\n$$\nC_G \\le C_{P_n} < \\infty.\n$$\nThey also conjecture that $C_{P_n}=\\Theta(\\log n)$. For each fixed $q,t,\\epsilon$, there must be constants $a,b>0$ and an integer $N\\ge 3$ such that for every integer $n\\ge N$,\n$$\na\\log n \\le C_{P_n}\\le b\\log n.\n$$",
+          "title": "The path graph maximizes the connection count needed for an approximate unitary design",
+          "value": "The conjecture gives a sharp comparison of connected graph architectures by the mean connection count at the unitary design threshold and determines the asymptotic order of the extremal value."
+        },
+        "zh": {
+          "statement": "固定整数 $q\\ge 2$、$t\\ge 2$ 和乘性误差容限 $\\epsilon>0$。设 $G$ 是有 $n\\ge 3$ 个站点的连通无向简单图，每个站点的局部希尔伯特空间为 $\\mathbb C^q$。对含 $s$ 道门的电路，每道门的作用边独立且均匀地从 $E(G)$ 中抽取。在选中的两个站点上独立施加按归一化 Haar 测度抽样的酉门，在其余站点上施加恒等算子。记所得系综的矩信道为\n$$\n\\Phi_{G,s}^{(t)}(X)=\\mathbb E_U[(U^\\dagger)^{\\otimes t} X U^{\\otimes t}],\n$$\n其中期望同时对作用边和门取。记 $\\Phi_{\\mathrm{Haar}}^{(t)}$ 为按 $\\mathrm U(q^n)$ 上的归一化 Haar 测度取期望所得的同阶矩信道。定义 $s_G$ 为使下列两个映射均完全正的最小非负整数 $s$：\n$$\n(1+\\epsilon)\\Phi_{\\mathrm{Haar}}^{(t)}-\\Phi_{G,s}^{(t)}\n\\qquad\\text{和}\\qquad\n\\Phi_{G,s}^{(t)}-(1-\\epsilon)\\Phi_{\\mathrm{Haar}}^{(t)}.\n$$\n\n记 $C_G$ 为长度 $s_G$ 的随机作用边序列的平均连通块计数，定义见下。Belkin、Allen 和 Clark 猜想，同样站点数的路径图 $P_n$ 取得最大值：\n$$\nC_G\\le C_{P_n}<\\infty.\n$$\n他们还猜想 $C_{P_n}=\\Theta(\\log n)$。对每组固定的 $q,t,\\epsilon$，存在常数 $a,b>0$ 和整数 $N\\ge 3$，使得对每个整数 $n\\ge N$ 均有\n$$\na\\log n\\le C_{P_n}\\le b\\log n.\n$$",
+          "title": "路径图形成近似酉设计所需的连通块计数最大",
+          "value": "这一猜想比较连通图采样架构达到酉设计阈值时所需的平均连通块计数，并刻画最大值随站点数增长的渐近阶。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Daniel Belkin",
+          "James Allen",
+          "Bryan K. Clark"
+        ],
+        "locator": "Section Three point Five, Conjecture Four, page Nine",
+        "path": "README.md",
+        "prior_credit": "Daniel Belkin, James Allen and Bryan K. Clark state the extremal comparison and the logarithmic order together in Conjecture Four and define connection count in Appendix B.",
+        "revision": "a60584e8c58eb41a813a2306c2c9b9444f1da095",
+        "sha256": "bd004b0176f7e4b073cafaef122520734d8b298d793408d228d3901f6f676956"
+      },
+      "state": "preparing",
+      "target_digest": "2386fc1e8097f8054b839dd29073533f9e4749303573a8175ff90b564bda6d70"
+    }
+  }
 }
